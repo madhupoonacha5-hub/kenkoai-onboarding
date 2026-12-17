@@ -76,10 +76,12 @@ export function PhoneSimulator({
   onSendChat,
 }: PhoneSimulatorProps) {
   const [chatInput, setChatInput] = useState('');
-  const chatEndRef = useRef<HTMLDivElement | null>(null);
+  const chatContainerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    if (chatContainerRef.current) {
+      chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
+    }
   }, [chat]);
 
   const onColor = getLuminance(studio.hex) > 0.55 ? '#111827' : '#FFFFFF';
@@ -540,7 +542,10 @@ export function PhoneSimulator({
                   </div>
                 ) : (
                   <div className="space-y-2">
-                    <div className="max-h-[250px] overflow-y-auto space-y-1.5 pr-0.5">
+                    <div
+                      ref={chatContainerRef}
+                      className="max-h-[250px] overflow-y-auto space-y-1.5 pr-0.5"
+                    >
                       <div
                         className="max-w-[88%] px-2.5 py-2 rounded-xl text-xs"
                         style={{ backgroundColor: cardBg }}
@@ -562,7 +567,6 @@ export function PhoneSimulator({
                           {m.text}
                         </div>
                       ))}
-                      <div ref={chatEndRef} />
                     </div>
 
                     <div className="flex flex-wrap gap-1 pt-1">

@@ -105,12 +105,12 @@ export function OnboardingPipeline({
               key={title}
               className="bg-white border border-slate-200 rounded-xl overflow-hidden"
             >
-              <button
-                type="button"
-                onClick={() => onToggleStageOpen(idx)}
-                className="w-full flex items-center justify-between gap-3 px-4 py-3 text-left hover:bg-slate-50/60 transition-colors cursor-pointer"
-              >
-                <div className="flex items-center gap-3 min-w-0">
+              <div className="flex items-center justify-between gap-2 px-4 py-3 hover:bg-slate-50/60 transition-colors">
+                <button
+                  type="button"
+                  onClick={() => onToggleStageOpen(idx)}
+                  className="flex-1 flex items-center gap-3 text-left min-w-0 cursor-pointer"
+                >
                   <span
                     className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
                       st.status === 'done'
@@ -129,36 +129,32 @@ export function OnboardingPipeline({
                     )}
                   </span>
                   <span className="text-sm font-semibold text-slate-900 truncate">{title}</span>
-                </div>
+                </button>
 
                 <div className="flex items-center gap-2 shrink-0">
                   {idx === 2 && hasAuditDiff && (
-                    <span
-                      role="button"
-                      tabIndex={0}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onOpenAuditDiff();
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          onOpenAuditDiff();
-                        }
-                      }}
-                      className="px-2.5 py-1 text-xs font-semibold text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-md whitespace-nowrap"
+                    <button
+                      type="button"
+                      onClick={onOpenAuditDiff}
+                      className="px-2.5 py-1 text-xs font-semibold text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-md whitespace-nowrap cursor-pointer"
                     >
                       View Data Audit Diff
-                    </span>
+                    </button>
                   )}
-                  <ChevronDown
-                    className={`w-4 h-4 text-slate-400 transition-transform ${
-                      st.open ? 'rotate-180' : ''
-                    }`}
-                  />
+                  <button
+                    type="button"
+                    aria-label={`Toggle ${title} logs`}
+                    onClick={() => onToggleStageOpen(idx)}
+                    className="p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
+                  >
+                    <ChevronDown
+                      className={`w-4 h-4 transition-transform ${
+                        st.open ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
                 </div>
-              </button>
+              </div>
 
               <div className="h-1 bg-slate-100 w-full">
                 <div

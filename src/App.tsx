@@ -1,4 +1,4 @@
-import { Loader2, Play, Square } from 'lucide-react';
+import { Download, Loader2, Play, Square } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CsvAndSchemaMapper } from './components/CsvAndSchemaMapper';
 import { DataAuditModal } from './components/DataAuditModal';
@@ -91,6 +91,7 @@ export default function App() {
   // Demo controller
   const [demoActive, setDemoActive] = useState(false);
   const [demoMessage, setDemoMessage] = useState('Hands-Free Demo Mode starting…');
+  const demoActiveRef = useRef(false);
   const demoRunIdRef = useRef(0);
   const pipelineRunIdRef = useRef(0);
   const datasetRef = useRef<LoadedDataset | null>(null);
@@ -103,15 +104,15 @@ export default function App() {
 
   const stopDemo = useCallback((customMsg?: string) => {
     demoRunIdRef.current += 1;
-    setDemoActive((wasActive) => {
-      if (wasActive || customMsg) {
-        setDemoMessage(
-          customMsg ||
-            'Manual control active — test the Unit Economics toggle, AE Instant Trial mode, CSV mapper, or iPhone app.'
-        );
-      }
-      return false;
-    });
+    const wasActive = demoActiveRef.current;
+    demoActiveRef.current = false;
+    setDemoActive(false);
+    if (wasActive || customMsg) {
+      setDemoMessage(
+        customMsg ||
+          'Manual control active — test the Unit Economics toggle, AE Instant Trial mode, CSV mapper, or iPhone app.'
+      );
+    }
   }, []);
 
   const resetPhoneState = useCallback(() => {
@@ -299,6 +300,7 @@ export default function App() {
 
   const startDemo = useCallback(async () => {
     const id = ++demoRunIdRef.current;
+    demoActiveRef.current = true;
     setDemoActive(true);
     const ok = () => demoRunIdRef.current === id;
 
@@ -336,35 +338,35 @@ export default function App() {
     await sleep(800);
     if (!ok()) return;
 
-    // Book first open day-0 class
-    setClasses((prev) => {
-      const target = prev.find((c) => c.dayOffset === 0 && c.spotsLeft > 0);
-      if (target) {
-        setSheetClassId(target.id);
-        setSelectedSpot(1 + (target.capacity - target.spotsLeft));
-      }
-      return prev;
-    });
+    const demoSchedule = buildClassSchedule(STUDIO_PRESETS.core);
+    const targetClass = demoSchedule.find((c) => c.dayOffset === 0 && c.spotsLeft > 0);
 
-    await sleep(850);
-    if (!ok()) return;
+    if (targetClass) {
+      const firstSpot = 1 + (targetClass.capacity - targetClass.spotsLeft);
+      setSheetClassId(targetClass.id);
+      setSelectedSpot(firstSpot);
 
-    setClasses((prev) => {
-      const target = prev.find((c) => c.dayOffset === 0 && c.spotsLeft > 0);
-      if (!target) return prev;
+      await sleep(850);
+      if (!ok()) return;
+
       setCredits((c) => Math.max(0, c - 1));
-      setBookings((b) => [...b, { classId: target.id, spot: 1 + (target.capacity - target.spotsLeft) }]);
+      setBookings((b) => [...b, { classId: targetClass.id, spot: firstSpot }]);
+      setClasses((prev) =>
+        prev.map((c) =>
+          c.id === targetClass.id ? { ...c, spotsLeft: Math.max(0, c.spotsLeft - 1) } : c
+        )
+      );
       setSheetClassId(null);
       setGuestPassBannerState(1);
-      return prev.map((c) => (c.id === target.id ? { ...c, spotsLeft: c.spotsLeft - 1 } : c));
-    });
 
-    await sleep(850);
-    if (!ok()) return;
-    setGuestPassBannerState(2);
-    await sleep(800);
-    if (!ok()) return;
-    setGuestPassBannerState(0);
+      await sleep(850);
+      if (!ok()) return;
+      setGuestPassBannerState(2);
+      await sleep(800);
+      if (!ok()) return;
+      setGuestPassBannerState(0);
+    }
+
     setPhoneTab('bk');
     await sleep(900);
     if (!ok()) return;
@@ -381,6 +383,7 @@ export default function App() {
     await sleep(700);
     if (!ok()) return;
 
+    demoActiveRef.current = false;
     setDemoActive(false);
     setDemoMessage(
       'Hands-Free Demo complete — explore Executive Unit Economics, AE Instant Trial Mode, or the 30-60-90 Day Ship Plan.'
@@ -507,6 +510,39 @@ export default function App() {
             <span className="font-medium truncate">{demoMessage}</span>
           </div>
           <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={async () => {
+                try {
+                  const res = await fetch('./kenko-standalone.html');
+                  const text = res.ok
+                    ? await res.text()
+                    : `<!doctype html>\n${document.documentElement.outerHTML}`;
+                  const blob = new Blob([text], { type: 'text/html;charset=utf-8' });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download = 'index.html';
+                  a.click();
+                  URL.revokeObjectURL(url);
+                } catch {
+                  const blob = new Blob(
+                    [`<!doctype html>\n${document.documentElement.outerHTML}`],
+                    { type: 'text/html;charset=utf-8' }
+                  );
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download = 'index.html';
+                  a.click();
+                  URL.revokeObjectURL(url);
+                }
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5" />
+              Download index.html
+            </button>
             {demoActive ? (
               <button
                 type="button"
