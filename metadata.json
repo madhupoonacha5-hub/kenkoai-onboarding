@@ -1,0 +1,6 @@
+{
+  "name": "Kenko Onboarding Engine",
+  "description": "Overnight studio onboarding simulator with executive unit economics, AE instant trial environment, Mindbody-to-Kenko CSV normalization, Stripe card-recollection recovery, and a 30-60-90 day production roadmap.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
